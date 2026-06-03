@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Networks Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #161929;
+    --surface2: #1e2338;
+    --border: #2a2f4a;
+    --accent1: #6c63ff;
+    --accent2: #00d4ff;
+    --accent3: #ff6b6b;
+    --green: #00e5a0;
+    --red: #ff4d6d;
+    --text: #e8eaf6;
+    --text2: #8b90b5;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%;
+    left: -20%;
+    width: 70%;
+    height: 70%;
+    background: radial-gradient(ellipse, rgba(108,99,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    right: -15%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .app { width: 100%; max-width: 700px; position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .header .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+
+  /* ── HOME SCREEN ── */
+  #home-screen { animation: fadeUp .4s ease; }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .mode-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    cursor: pointer;
+    transition: all .25s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .mode-card.tf::before { background: linear-gradient(135deg, rgba(0,229,160,0.08), transparent); }
+  .mode-card.mcq::before { background: linear-gradient(135deg, rgba(108,99,255,0.1), transparent); }
+  .mode-card.fib::before { background: linear-gradient(135deg, rgba(0,212,255,0.08), transparent); }
+  .mode-card:hover { transform: translateY(-3px); border-color: var(--accent1); }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-card .icon { font-size: 2.4rem; margin-bottom: 12px; display: block; }
+  .mode-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .mode-card p { font-size: .85rem; color: var(--text2); line-height: 1.5; }
+  .mode-card .badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .mode-card.tf .badge { background: rgba(0,229,160,0.15); color: var(--green); }
+  .mode-card.mcq .badge { background: rgba(108,99,255,0.15); color: var(--accent1); }
+  .mode-card.fib .badge { background: rgba(0,212,255,0.15); color: var(--accent2); }
+  .fib-card { grid-column: 1 / -1; }
+
+  /* ── CONFIG SCREEN ── */
+  #config-screen, #fib-config-screen { display: none; animation: fadeUp .4s ease; }
+  .config-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+  .config-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label {
+    font-size: .75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 12px;
+  }
+  .count-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .count-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .count-btn:hover, .count-btn.active {
+    border-color: var(--accent1);
+    color: var(--accent1);
+    background: rgba(108,99,255,0.12);
+  }
+  .mode-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .toggle-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .toggle-btn .tb-icon { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+  .toggle-btn .tb-title { font-size: .9rem; font-weight: 700; }
+  .toggle-btn .tb-sub { font-size: .78rem; color: var(--text2); margin-top: 3px; }
+  .toggle-btn.active.random, .toggle-btn.active.attempt {
+    border-color: var(--accent2);
+    background: rgba(0,212,255,0.1);
+  }
+  .toggle-btn.active.random .tb-title, .toggle-btn.active.attempt .tb-title { color: var(--accent2); }
+  .toggle-btn.active.fixed, .toggle-btn.active.quick {
+    border-color: var(--accent1);
+    background: rgba(108,99,255,0.1);
+  }
+  .toggle-btn.active.fixed .tb-title, .toggle-btn.active.quick .tb-title { color: var(--accent1); }
+
+  #fixed-sets-info {
+    display: none;
+    background: rgba(108,99,255,0.07);
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: .85rem;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  #fixed-sets-info strong { color: var(--accent1); }
+
+  .start-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s;
+    letter-spacing: .5px;
+  }
+  .start-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    color: var(--text2);
+    font-size: .875rem;
+    cursor: pointer;
+    transition: color .2s;
+  }
+  .back-link:hover { color: var(--text); }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: none; animation: fadeUp .4s ease; }
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .quiz-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+  .quiz-badge.tf-badge { background: rgba(0,229,160,0.15); color: var(--green); }
+  .quiz-badge.mcq-badge { background: rgba(108,99,255,0.15); color: var(--accent1); }
+  .quiz-badge.fib-badge { background: rgba(0,212,255,0.15); color: var(--accent2); }
+  .quiz-score {
+    font-family: 'Space Mono', monospace;
+    font-size: .85rem;
+    color: var(--text2);
+  }
+  .quiz-score span { color: var(--text); }
+  .q-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: .8rem;
+    color: var(--text2);
+  }
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 10px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius: 10px;
+    transition: width .35s ease;
+    width: 0%;
+  }
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .q-number {
+    font-family: 'Space Mono', monospace;
+    font-size: .75rem;
+    color: var(--accent1);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .options-list.tf { flex-direction: row; }
+  .options-list.tf .opt-item { flex: 1; }
+  .opt-label {
+    display: block;
+    padding: 13px 16px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    font-size: .95rem;
+    font-weight: 500;
+    text-align: left;
+    color: var(--text);
+    user-select: none;
+  }
+  .options-list.tf .opt-label { text-align: center; font-size: 1rem; font-weight: 700; }
+  .opt-label:hover { border-color: var(--accent1); background: rgba(108,99,255,0.08); }
+  input[type="radio"] { display: none; }
+  .opt-label.correct { background: rgba(0,229,160,0.15) !important; border-color: var(--green) !important; color: var(--green) !important; }
+  .opt-label.wrong { background: rgba(255,77,109,0.15) !important; border-color: var(--red) !important; color: var(--red) !important; }
+  .options-list.disabled .opt-label { cursor: default; }
+
+  .answer-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    transition: border-color .2s;
+    margin-bottom: 16px;
+  }
+  .answer-input:focus {
+    outline: none;
+    border-color: var(--accent1);
+  }
+  .answer-input.correct {
+    border-color: var(--green);
+    background: rgba(0,229,160,0.12);
+  }
+  .answer-input.wrong {
+    border-color: var(--red);
+    background: rgba(255,77,109,0.12);
+  }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    display: none;
+    animation: fadeUp .2s ease;
+  }
+  .feedback-box.ok { background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.3); color: var(--green); }
+  .feedback-box.no { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3); color: var(--red); }
+  
+  .hint-box {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: .85rem;
+    color: var(--text2);
+    margin-bottom: 16px;
+    display: none;
+  }
+  .hint-box strong { color: var(--accent2); }
+
+  .attempts-info {
+    font-family: 'Space Mono', monospace;
+    font-size: .85rem;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    text-align: center;
+    display: none;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+  }
+  .check-btn, .hint-btn {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    font-size: .95rem;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .check-btn {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff;
+  }
+  .check-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .check-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .hint-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text2);
+  }
+  .hint-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .next-btn {
+    display: none;
+    width: 100%;
+    margin-top: 16px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 13px;
+    font-size: .95rem;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .5px;
+  }
+  .next-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+
+  .set-indicator {
+    display: none;
+    font-family: 'Space Mono', monospace;
+    font-size: .7rem;
+    color: var(--accent1);
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 20px;
+    padding: 3px 10px;
+    margin-bottom: 18px;
+  }
+
+  /* ── RESULTS SCREEN ── */
+  #results-screen { display: none; animation: fadeUp .4s ease; text-align: center; }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 32px;
+  }
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--accent1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    background: rgba(108,99,255,0.1);
+    box-shadow: 0 0 40px rgba(108,99,255,0.2);
+  }
+  .score-circle .pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent1);
+    line-height: 1;
+  }
+  .score-circle .lbl { font-size: .7rem; color: var(--text2); margin-top: 4px; }
+  .results-title { font-family: 'Space Mono', monospace; font-size: 1.3rem; margin-bottom: 8px; }
+  .results-sub { color: var(--text2); font-size: .95rem; margin-bottom: 28px; }
+  .results-stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-family: 'Space Mono', monospace;
+  }
+  .stat-pill .sv { font-size: 1.4rem; font-weight: 700; }
+  .stat-pill .sk { font-size: .7rem; color: var(--text2); margin-top: 2px; }
+  .stat-pill.g .sv { color: var(--green); }
+  .stat-pill.r .sv { color: var(--red); }
+  .results-btns { display: flex; gap: 12px; }
+  .res-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: .95rem;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .res-btn.primary { background: linear-gradient(135deg, var(--accent1), var(--accent2)); border: none; color: #fff; }
+  .res-btn.secondary { background: transparent; border: 2px solid var(--border); color: var(--text2); }
+  .res-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 500px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .count-grid { grid-template-columns: repeat(3, 1fr); }
+    .results-stats { flex-wrap: wrap; }
+    .btn-group { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="tag">📡 Study Tool</div>
+    <h1>Computer Networks</h1>
+  </div>
+
+  <!-- HOME -->
+  <div id="home-screen">
+    <div class="mode-grid">
+      <div class="mode-card tf" onclick="selectMode('tf')">
+        <span class="badge">15 Qs</span>
+        <span class="icon">✅</span>
+        <h2>True / False</h2>
+        <p>Test your understanding</p>
+      </div>
+      <div class="mode-card mcq" onclick="selectMode('mcq')">
+        <span class="badge">59 Qs</span>
+        <span class="icon">📝</span>
+        <h2>MCQ</h2>
+        <p>Choose your exam size</p>
+      </div>
+      <div class="mode-card fib fib-card" onclick="selectMode('fib')">
+        <span class="badge">28 Qs</span>
+        <span class="icon">✏️</span>
+        <h2>Fill in the Blanks</h2>
+        <p>Type the missing words</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIB CONFIG -->
+  <div id="fib-config-screen">
+    <div class="config-card">
+      <div class="config-title">⚙️ Choose Your Mode</div>
+      
+      <div class="mode-toggle" style="margin-bottom: 32px;">
+        <div class="toggle-btn attempt active" id="fib-attempt" onclick="selectFIBMode('attempt')">
+          <span class="tb-icon">🔄</span>
+          <div class="tb-title">Attempt Mode</div>
+          <div class="tb-sub">3 tries per question</div>
+        </div>
+        <div class="toggle-btn quick" id="fib-quick" onclick="selectFIBMode('quick')">
+          <span class="tb-icon">⚡</span>
+          <div class="tb-title">Quick Mode</div>
+          <div class="tb-sub">1 try then next</div>
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="startFIB()">Start Fill in the Blanks →</button>
+      <span class="back-link" onclick="goHome()">← Back to Mode Selection</span>
+    </div>
+  </div>
+
+  <!-- CONFIG (MCQ only) -->
+  <div id="config-screen">
+    <div class="config-card">
+      <div class="config-title">⚙️ Configure Your Exam</div>
+
+      <div class="section-label">Number of Questions</div>
+      <div class="count-grid">
+        <button class="count-btn" onclick="selectCount(10)">10</button>
+        <button class="count-btn" onclick="selectCount(20)">20</button>
+        <button class="count-btn" onclick="selectCount(30)">30</button>
+        <button class="count-btn" onclick="selectCount(50)">50</button>
+        <button class="count-btn" onclick="selectCount(59)">All<br><span style="font-size:.65rem">59</span></button>
+      </div>
+
+      <div class="section-label">Question Order</div>
+      <div class="mode-toggle">
+        <div class="toggle-btn random active" id="tb-random" onclick="selectOrder('random')">
+          <span class="tb-icon">🔀</span>
+          <div class="tb-title">Random</div>
+          <div class="tb-sub">Shuffled every time</div>
+        </div>
+        <div class="toggle-btn fixed" id="tb-fixed" onclick="selectOrder('fixed')">
+          <span class="tb-icon">📚</span>
+          <div class="tb-title">Fixed Sets</div>
+          <div class="tb-sub">Every 10 in order</div>
+        </div>
+      </div>
+
+      <div id="fixed-sets-info">
+        📦 Questions are split into <strong>sets of 10</strong>. Each run of 10, 20, 30… will give you Set 1, then Set 2, etc. <br>
+        <strong>10Q → Set 1 (Q1–10) &nbsp;|&nbsp; 20Q → Sets 1–2 &nbsp;|&nbsp; 30Q → Sets 1–3</strong><br>
+        Choosing "All 59" gives you all questions in original order.
+      </div>
+
+      <button class="start-btn" id="start-btn" onclick="startQuiz()" disabled style="opacity:.4;cursor:not-allowed">
+        Choose question count above ↑
+      </button>
+      <span class="back-link" onclick="goHome()">← Back to Mode Selection</span>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen">
+    <div class="quiz-header">
+      <span class="quiz-badge" id="quiz-type-badge">MCQ</span>
+      <span class="q-counter" id="q-counter">Q 1 / 20</span>
+      <span class="quiz-score">Score: <span id="live-score">0</span></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="quiz-card">
+      <div class="set-indicator" id="set-indicator">SET 1 · Q1–10</div>
+      <div class="q-number" id="q-number">QUESTION 01</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="hint-box" id="hint-box"></div>
+      <ul class="options-list" id="options-list"></ul>
+      <input type="text" class="answer-input" id="answer-input" placeholder="Type your answer here..." autocomplete="off" style="display:none;">
+      <div class="attempts-info" id="attempts-info"></div>
+      <div class="feedback-box" id="feedback-box"></div>
+      <div class="btn-group" id="btn-group" style="display:none;">
+        <button class="check-btn" id="check-btn" onclick="checkAnswerFIB()">Check Answer</button>
+        <button class="hint-btn" id="hint-btn" onclick="showHint()">💡 Hint</button>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-screen">
+    <div class="results-card">
+      <div class="score-circle">
+        <div class="pct" id="res-pct">0%</div>
+        <div class="lbl">Score</div>
+      </div>
+      <div class="results-title" id="res-title">Quiz Complete!</div>
+      <div class="results-sub" id="res-sub"></div>
+      <div class="results-stats">
+        <div class="stat-pill g"><div class="sv" id="res-correct">0</div><div class="sk">Correct</div></div>
+        <div class="stat-pill r"><div class="sv" id="res-wrong">0</div><div class="sk">Wrong</div></div>
+        <div class="stat-pill"><div class="sv" id="res-total">0</div><div class="sk">Total</div></div>
+      </div>
+      <div class="results-btns">
+        <button class="res-btn primary" onclick="retryQuiz()">🔁 Retry</button>
+        <button class="res-btn secondary" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const tfData = [
+  { q:"Transmission delay is dependent on the distance between sender and receiver.", correct:"false" },
+  { q:"Queuing delay increases as traffic intensity approaches 1.", correct:"true" },
+  { q:"The transport layer is responsible for bit-level transmission over a link.", correct:"false" },
+  { q:"The concept of layering helps in organizing complex systems.", correct:"true" },
+  { q:"IP spoofing involves changing the destination IP address in a packet.", correct:"false" },
+  { q:"In peer-to-peer architecture, new peers only generate traffic and do not contribute resources.", correct:"false" },
+  { q:"TCP provides congestion control and connection setup.", correct:"true" },
+  { q:"UDP is suitable for real-time video and voice applications.", correct:"true" },
+  { q:"A socket is controlled solely by the application developer.", correct:"false" },
+  { q:"Port numbers are used to distinguish between processes on the same host.", correct:"true" },
+  { q:"Cookies are stored and managed entirely by the server.", correct:"false" },
+  { q:"SMTP is used to send emails between mail servers.", correct:"true" },
+  { q:"HTTP connections are persistent by default in HTTP/1.1.", correct:"true" },
+  { q:"POP3 allows users to organize emails into folders on the server.", correct:"false" },
+  { q:"DNS queries are always resolved recursively.", correct:"false" }
+];
+
+const mcqData = [
+  { q:"What is the Internet from a 'nuts and bolts' perspective?", options:{a:"A set of software applications",b:"A network of interconnected devices and routers",c:"A protocol library",d:"A programming interface"}, correct:"b" },
+  { q:"Which of the following defines the order and format of messages exchanged between network entities?", options:{a:"Algorithm",b:"Protocol",c:"Interface",d:"Application"}, correct:"b" },
+  { q:"What is the main function of a packet switch?", options:{a:"Amplify signals",b:"Connect end systems directly",c:"Forward data packets",d:"Assign IP addresses"}, correct:"c" },
+  { q:"Which of the following is an organization that defines Internet standards?", options:{a:"IEEE",b:"ISO",c:"IETF",d:"WHO"}, correct:"c" },
+  { q:"The concept of 'network of networks' is used to describe:", options:{a:"TCP",b:"HTTP",c:"IP Addressing",d:"The Internet"}, correct:"d" },
+  { q:"Which of the following is NOT typically a transmission medium used in the Internet?", options:{a:"Fiber optics",b:"Copper wire",c:"Radio waves",d:"Dry dust"}, correct:"d" },
+  { q:"Which protocol is responsible for reliable data transfer?", options:{a:"UDP",b:"HTTP",c:"TCP",d:"FTP"}, correct:"c" },
+  { q:"Which of the following best describes 'end systems'?", options:{a:"Routers and switches",b:"ISPs",c:"Devices like laptops and smartphones",d:"Fiber connections"}, correct:"c" },
+  { q:"The Internet is structured as:", options:{a:"A single centralized network",b:"Multiple isolated networks",c:"A network of networks",d:"A satellite-based system"}, correct:"c" },
+  { q:"What does TCP stand for?", options:{a:"Transmission Control Protocol",b:"Transport Communication Protocol",c:"Transparent Control Path",d:"Trusted Connection Protocol"}, correct:"a" },
+  { q:"Which of the following best describes DSL?", options:{a:"Uses coaxial cables for data transmission",b:"Shares bandwidth with neighbors",c:"Uses existing telephone lines and provides separate paths for data and voice",d:"Requires satellite dishes for connectivity"}, correct:"c" },
+  { q:"In a cable network, what technology is used to transmit multiple channels?", options:{a:"Time Division Multiplexing",b:"Frequency Division Multiplexing",c:"Packet Switching",d:"Spatial Multiplexing"}, correct:"b" },
+  { q:"Which of the following is true about wireless LANs (WiFi)?", options:{a:"They are used for long-range communication between cities",b:"They rely on telephone networks",c:"They connect devices within a building using an access point",d:"They require fiber optic connections"}, correct:"c" },
+  { q:"What is the typical upstream bandwidth for cable Internet access?", options:{a:"2 Mbps",b:"20 Mbps",c:"100 Mbps",d:"200 Kbps"}, correct:"a" },
+  { q:"Which type of media uses light pulses to transmit data?", options:{a:"Coaxial cable",b:"Twisted pair",c:"Radio",d:"Fiber optic cable"}, correct:"d" },
+  { q:"What is the main limitation of circuit switching compared to packet switching?", options:{a:"Increased data loss",b:"Requires setup time and idle resources",c:"Doesn't support video transmission",d:"No dedicated paths"}, correct:"b" },
+  { q:"What does 'store-and-forward' mean in packet switching?", options:{a:"Data is stored in a database before sending",b:"Entire packet must be received before forwarding",c:"Data is compressed before forwarding",d:"Packets are only forwarded after timeout"}, correct:"b" },
+  { q:"Which type of radio link is used in WiFi?", options:{a:"Satellite",b:"Terrestrial microwave",c:"LAN radio",d:"Cellular radio"}, correct:"c" },
+  { q:"Which network type connects universities or businesses to the Internet?", options:{a:"Access ISP",b:"Content provider network",c:"Regional network",d:"Institutional Ethernet"}, correct:"d" },
+  { q:"A Tier-1 ISP is best described as:", options:{a:"Local provider for home users",b:"Private network used by corporations",c:"A national or international ISP with global coverage",d:"WiFi service for smartphones"}, correct:"c" },
+  { q:"What is the formula for transmission delay (d_trans)?", options:{a:"L + R",b:"L / R",c:"R / L",d:"d / s"}, correct:"b" },
+  { q:"What factor causes queuing delay to increase dramatically?", options:{a:"Low bandwidth",b:"Long distance",c:"La/R approaches 1",d:"Low packet loss"}, correct:"c" },
+  { q:"Which type of delay occurs due to signal propagation across the medium?", options:{a:"Processing delay",b:"Queuing delay",c:"Transmission delay",d:"Propagation delay"}, correct:"d" },
+  { q:"What does the traceroute tool measure?", options:{a:"Packet loss rate",b:"Transmission delay",c:"Round-trip time to each router",d:"Link utilization"}, correct:"c" },
+  { q:"Which layer is responsible for delivering bits over a physical link?", options:{a:"Network layer",b:"Data link layer",c:"Transport layer",d:"Physical layer"}, correct:"d" },
+  { q:"In the Internet stack, which layer handles routing of datagrams?", options:{a:"Application",b:"Transport",c:"Network",d:"Link"}, correct:"c" },
+  { q:"Which of the following describes encapsulation?", options:{a:"Encryption of data",b:"Assigning IP addresses",c:"Wrapping data with headers at each layer",d:"TCP handshaking"}, correct:"c" },
+  { q:"What is malware that spreads without user interaction called?", options:{a:"Virus",b:"Spyware",c:"Worm",d:"Trojan"}, correct:"c" },
+  { q:"Which method is used to launch a Denial of Service (DoS) attack?", options:{a:"Packet sniffing",b:"Sending malformed packets",c:"Overloading the target with traffic",d:"IP spoofing"}, correct:"c" },
+  { q:"What is the minimum total delay a packet can experience through a router?", options:{a:"Queuing delay",b:"Nodal delay",c:"Propagation delay",d:"Processing delay"}, correct:"b" },
+  { q:"In the client-server architecture, which of the following is true about the server?", options:{a:"It has a dynamic IP and connects intermittently",b:"It waits for client messages and has a permanent IP",c:"It is always mobile",d:"It only initiates communication"}, correct:"b" },
+  { q:"What is the primary role of a socket in network communication?", options:{a:"To store encryption keys",b:"To assign IP addresses",c:"To serve as the interface between app and transport layer",d:"To monitor packet errors"}, correct:"c" },
+  { q:"Which type of architecture allows arbitrary end systems to directly communicate?", options:{a:"Client-server",b:"Centralized model",c:"Peer-to-peer (P2P)",d:"Domain-based"}, correct:"c" },
+  { q:"Which application-layer protocol typically runs on port 80?", options:{a:"SMTP",b:"FTP",c:"HTTP",d:"DNS"}, correct:"c" },
+  { q:"Which transport protocol provides reliable data transfer and flow control?", options:{a:"UDP",b:"TCP",c:"FTP",d:"IP"}, correct:"b" },
+  { q:"Which of the following is a benefit of using open protocols?", options:{a:"Full encryption by default",b:"Interoperability between different vendors",c:"Faster transmission",d:"Dynamic IP reassignment"}, correct:"b" },
+  { q:"Which of these applications typically tolerate some data loss?", options:{a:"File transfers",b:"Web browsing",c:"Real-time video streaming",d:"Email"}, correct:"c" },
+  { q:"What does SSL provide to TCP connections?", options:{a:"Faster transfer",b:"Device pairing",c:"Encrypted connection with data integrity",d:"Compression"}, correct:"c" },
+  { q:"Which of these is NOT provided by UDP?", options:{a:"Flow control",b:"Low overhead",c:"Connectionless communication",d:"Fast delivery"}, correct:"a" },
+  { q:"Which of the following defines the types and syntax of messages between processes?", options:{a:"IP",b:"Protocol",c:"Header",d:"Socket"}, correct:"b" },
+  { q:"What port does HTTP typically use?", options:{a:"21",b:"80",c:"443",d:"25"}, correct:"b" },
+  { q:"Which HTTP method uploads data in the message body?", options:{a:"GET",b:"POST",c:"HEAD",d:"DELETE"}, correct:"b" },
+  { q:"Which protocol is used to send email from a client to a server?", options:{a:"POP3",b:"IMAP",c:"SMTP",d:"HTTP"}, correct:"c" },
+  { q:"What is a characteristic of non-persistent HTTP?", options:{a:"Multiple objects sent over one TCP connection",b:"Single object per TCP connection",c:"UDP used for connection",d:"Stateful connection management"}, correct:"b" },
+  { q:"What protocol allows users to retrieve emails and keep them stored on the server?", options:{a:"SMTP",b:"IMAP",c:"POP3",d:"HTTP"}, correct:"b" },
+  { q:"HTTP is considered stateless because:", options:{a:"It requires SSL",b:"It maintains state over sessions",c:"It doesn't keep past client request information",d:"It stores cookies locally"}, correct:"c" },
+  { q:"A cookie file is managed and stored by:", options:{a:"DNS server",b:"Web server",c:"Client browser",d:"Router"}, correct:"c" },
+  { q:"In a P2P application:", options:{a:"Servers handle all processing",b:"New users increase load only",c:"Peers act as both clients and servers",d:"All peers have static IPs"}, correct:"c" },
+  { q:"Which HTTP version supports persistent connections?", options:{a:"0.9",b:"1.0",c:"1.1",d:"2.0"}, correct:"c" },
+  { q:"What is the main responsibility of the link layer?", options:{a:"Transferring datagram from one node to the next over a link",b:"Routing between networks",c:"Managing transport layer sessions",d:"Controlling congestion"}, correct:"a" },
+  { q:"What is a MAC address used for?", options:{a:"Identifying network-layer routes",b:"Local frame delivery between devices",c:"Email routing",d:"DNS mapping"}, correct:"b" },
+  { q:"Which protocol is designed for collision detection in wired LANs?", options:{a:"CSMA/CA",b:"CSMA/CD",c:"ALOHA",d:"MPLS"}, correct:"b" },
+  { q:"In Ethernet, which of the following statements is true?", options:{a:"Every host broadcasts all frames",b:"NICs perform acknowledgment of every frame",c:"Ethernet is connectionless and unreliable",d:"Ethernet only works with wireless links"}, correct:"c" },
+  { q:"Which of the following MAC protocols divides access based on time slots?", options:{a:"CSMA",b:"ALOHA",c:"TDMA",d:"FDMA"}, correct:"c" },
+  { q:"What is the maximum theoretical efficiency of slotted ALOHA?", options:{a:"100%",b:"50%",c:"37%",d:"18%"}, correct:"c" },
+  { q:"What is the purpose of ARP?", options:{a:"To discover hostnames",b:"To resolve domain names",c:"To map IP addresses to MAC addresses",d:"To control congestion"}, correct:"c" },
+  { q:"Which of the following is NOT true about Ethernet switches?", options:{a:"They store and forward frames",b:"They use CSMA/CD on outgoing links",c:"They are aware of IP addresses",d:"They support full duplex communication"}, correct:"c" },
+  { q:"What happens when an Ethernet switch does not know the destination MAC address?", options:{a:"It drops the frame",b:"It floods the frame to all ports",c:"It asks the router",d:"It assigns a new MAC"}, correct:"b" },
+  { q:"What is a VLAN?", options:{a:"Virtual router",b:"Logical broadcast domain within a switch",c:"Type of wireless LAN",d:"MAC address mapping protocol"}, correct:"b" }
+];
+
+const fibData = [
+  { q: "The physical path over which a signal propagates is known as the ( __________ ) link.", ans: "transmission", hint: "It's the same as the media where signals travel" },
+  { q: "A socket acts as a ( __________ ) between the application and transport layers.", ans: "door/interface", hint: "Like a door or gateway for messages" },
+  { q: "Packet ( __________ ) happens when a router's buffer is full.", ans: "loss", hint: "When packets are discarded due to full buffer" },
+  { q: "The organization responsible for defining Internet standards is called ( __________ ).", ans: "ietf", hint: "Three-letter acronym for Internet standards body" },
+  { q: "Transmission rate is also known as link ( __________ ).", ans: "bandwidth", hint: "Capacity of the link" },
+  { q: "( __________ ) delay depends on router congestion levels.", ans: "queuing", hint: "Delay when packets wait in queue" },
+  { q: "In ( __________ ) switching, each call gets dedicated resources.", ans: "circuit", hint: "Old phone network style" },
+  { q: "A ( __________ ) modem is used for connecting to a cable Internet network.", ans: "cable", hint: "Type of modem for TV networks" },
+  { q: "TCP provides ( __________ ) control and ( __________ ) setup.", ans: ["flow", "connection"], hint: "Flow _______ and Connection _______" },
+  { q: "HTTP uses ( __________ ) as the transport layer protocol.", ans: "tcp", hint: "Reliable protocol" },
+  { q: "A ( __________ ) is a virtual LAN created on a switch for segmentation.", ans: "vlan", hint: "Virtual _______ Network" },
+  { q: "( __________ ) is a layered model used for comparison with the Internet protocol stack.", ans: "osi", hint: "Seven-layer model (three letters)" },
+  { q: "The formula for calculating propagation delay is ( __________ ).", ans: ["d/s", "d / s"], hint: "distance divided by speed" },
+  { q: "( __________ ) is the standard protocol used for email transmission.", ans: "smtp", hint: "Sends mail" },
+  { q: "Ethernet uses ( __________ ) backoff after a collision.", ans: ["binary exponential", "binary exponential backoff"], hint: "Binary __________ backoff" },
+  { q: "In the client-server model, the ( __________ ) is always on and has a permanent IP address.", ans: "server", hint: "The always-on machine" },
+  { q: "A MAC address is typically ( __________ ) bits in length.", ans: "48", hint: "6 bytes × 8" },
+  { q: "DNS stands for ( __________ ).", ans: "domain name system", hint: "Domain _______ System" },
+  { q: "The Internet uses ( __________ ) switching to forward packets of data.", ans: "packet", hint: "Data broken into small units" },
+  { q: "The physical path over which data travels is referred to as ( __________ ) media.", ans: "transmission", hint: "The medium/cable used" },
+  { q: "( __________ ) is the use of multiple frequency bands to transmit signals.", ans: "fdm", hint: "Frequency Division __________ (FDM)" },
+  { q: "The ( __________ ) protocol maps IP addresses to MAC addresses.", ans: "arp", hint: "Address _______ Protocol" },
+  { q: "Port number 25 is commonly associated with the ( __________ ) protocol.", ans: "smtp", hint: "Email protocol" },
+  { q: "The method used to submit form data using a visible URL is ( __________ ).", ans: "get", hint: "GET or POST" },
+  { q: "( __________ ) attacks flood a server with requests, making it unavailable.", ans: ["dos", "denial of service"], hint: "Denial of __________" },
+  { q: "( __________ ) HTTP allows multiple objects to be transferred over a single connection.", ans: "persistent", hint: "Keeps connection alive" },
+  { q: "A device at the edge of the network that runs applications is known as a ( __________ ).", ans: "host", hint: "End device or computer" },
+  { q: "( __________ ) stands for Carrier Sense Multiple Access with Collision Detection.", ans: "csma/cd", hint: "Protocol for wired networks" }
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let currentMode = null;
+let selectedCount = 0;
+let selectedOrder = 'random';
+let selectedFIBMode = 'attempt';
+let activeQuestions = [];
+let qIndex = 0;
+let score = 0;
+let answered = false;
+let answeredMCQ = false;
+let currentHint = null;
+let fibAttempts = 0;
+let maxAttempts = 3;
+
+// ═══════════════════════════════════════════════
+//  SCREENS
+// ═══════════════════════════════════════════════
+function show(id) {
+  ['home-screen','config-screen','fib-config-screen','quiz-screen','results-screen'].forEach(s => {
+    document.getElementById(s).style.display = 'none';
+  });
+  document.getElementById(id).style.display = 'block';
+}
+function goHome() { show('home-screen'); }
+
+// ═══════════════════════════════════════════════
+//  MODE SELECT
+// ═══════════════════════════════════════════════
+function selectMode(mode) {
+  currentMode = mode;
+  if (mode === 'tf') {
+    activeQuestions = [...tfData];
+    shuffle(activeQuestions);
+    launchQuiz();
+  } else if (mode === 'fib') {
+    show('fib-config-screen');
+  } else {
+    selectedCount = 0;
+    selectedOrder = 'random';
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    setOrderUI('random');
+    document.getElementById('fixed-sets-info').style.display = 'none';
+    const sb = document.getElementById('start-btn');
+    sb.disabled = true; sb.style.opacity = '.4'; sb.style.cursor = 'not-allowed';
+    sb.textContent = 'Choose question count above ↑';
+    show('config-screen');
+  }
+}
+
+function selectFIBMode(mode) {
+  selectedFIBMode = mode;
+  maxAttempts = mode === 'attempt' ? 3 : 1;
+  document.getElementById('fib-attempt').className = 'toggle-btn attempt' + (mode === 'attempt' ? ' active' : '');
+  document.getElementById('fib-quick').className = 'toggle-btn quick' + (mode === 'quick' ? ' active' : '');
+}
+
+function startFIB() {
+  activeQuestions = [...fibData];
+  shuffle(activeQuestions);
+  launchQuiz();
+}
+
+// ═══════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════
+function selectCount(n) {
+  selectedCount = n;
+  const allBtns = document.querySelectorAll('.count-btn');
+  allBtns.forEach(b => {
+    const t = b.textContent.replace(/\s+/g,'');
+    b.classList.toggle('active', t == n || (n==59 && t.includes('All')));
+  });
+  enableStart();
+}
+
+function selectOrder(order) {
+  selectedOrder = order;
+  setOrderUI(order);
+  document.getElementById('fixed-sets-info').style.display = order === 'fixed' ? 'block' : 'none';
+}
+
+function setOrderUI(order) {
+  document.getElementById('tb-random').className = 'toggle-btn random' + (order === 'random' ? ' active' : '');
+  document.getElementById('tb-fixed').className = 'toggle-btn fixed' + (order === 'fixed' ? ' active' : '');
+}
+
+function enableStart() {
+  const sb = document.getElementById('start-btn');
+  sb.disabled = false; sb.style.opacity = '1'; sb.style.cursor = 'pointer';
+  sb.textContent = `Start Exam — ${selectedCount} Questions →`;
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ LAUNCH
+// ═══════════════════════════════════════════════
+function startQuiz() {
+  if (!selectedCount) return;
+  if (selectedOrder === 'random') {
+    const pool = [...mcqData];
+    shuffle(pool);
+    activeQuestions = pool.slice(0, selectedCount);
+  } else {
+    activeQuestions = mcqData.slice(0, selectedCount);
+  }
+  launchQuiz();
+}
+
+function launchQuiz() {
+  qIndex = 0;
+  score = 0;
+  answered = false;
+  answeredMCQ = false;
+  fibAttempts = 0;
+  document.getElementById('live-score').textContent = '0';
+  const badge = document.getElementById('quiz-type-badge');
+  if (currentMode === 'tf') {
+    badge.textContent = 'TRUE / FALSE';
+    badge.className = 'quiz-badge tf-badge';
+  } else if (currentMode === 'fib') {
+    badge.textContent = 'FILL IN BLANKS';
+    badge.className = 'quiz-badge fib-badge';
+  } else {
+    badge.textContent = 'MCQ';
+    badge.className = 'quiz-badge mcq-badge';
+  }
+  show('quiz-screen');
+  renderQuestion();
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER QUESTION
+// ═══════════════════════════════════════════════
+function renderQuestion() {
+  const q = activeQuestions[qIndex];
+  const total = activeQuestions.length;
+
+  document.getElementById('q-counter').textContent = `Q ${qIndex+1} / ${total}`;
+  document.getElementById('q-number').textContent = `QUESTION ${String(qIndex+1).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-fill').style.width = `${(qIndex/total)*100}%`;
+
+  const si = document.getElementById('set-indicator');
+  if (currentMode === 'mcq' && selectedOrder === 'fixed' && selectedCount < 59) {
+    const setNum = Math.floor(qIndex/10)+1;
+    const start = (setNum-1)*10+1;
+    const end = Math.min(setNum*10, selectedCount);
+    si.style.display = 'inline-block';
+    si.textContent = `SET ${setNum}  ·  Q${start}–${end}`;
+  } else {
+    si.style.display = 'none';
+  }
+
+  answered = false;
+  answeredMCQ = false;
+  fibAttempts = 0;
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('hint-box').style.display = 'none';
+  document.getElementById('attempts-info').style.display = 'none';
+
+  if (currentMode === 'fib') {
+    document.getElementById('options-list').style.display = 'none';
+    document.getElementById('answer-input').style.display = 'block';
+    document.getElementById('btn-group').style.display = 'flex';
+    document.getElementById('check-btn').disabled = false;
+    document.getElementById('answer-input').value = '';
+    document.getElementById('answer-input').className = 'answer-input';
+    document.getElementById('answer-input').focus();
+    currentHint = q.hint;
+    document.getElementById('hint-btn').textContent = '💡 Hint';
+    if (selectedFIBMode === 'attempt') {
+      document.getElementById('attempts-info').textContent = `Attempts left: ${maxAttempts}`;
+      document.getElementById('attempts-info').style.display = 'block';
+    }
+  } else {
+    document.getElementById('options-list').style.display = 'flex';
+    document.getElementById('answer-input').style.display = 'none';
+    document.getElementById('btn-group').style.display = 'none';
+    const ol = document.getElementById('options-list');
+    ol.innerHTML = '';
+    ol.className = 'options-list' + (currentMode === 'tf' ? ' tf' : '');
+
+    let opts;
+    if (currentMode === 'tf') {
+      opts = [['true','True'],['false','False']];
+    } else {
+      opts = Object.entries(q.options).map(([k,v]) => [k, `${k.toUpperCase()}) ${v}`]);
+    }
+
+    opts.forEach(([key, label]) => {
+      const li = document.createElement('li');
+      li.className = 'opt-item';
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'opt'; inp.value = key;
+      inp.id = `inp-${key}`;
+      inp.onchange = () => checkAnswer(key);
+      const lbl = document.createElement('label');
+      lbl.className = 'opt-label';
+      lbl.id = `opt-${key}`;
+      lbl.htmlFor = `inp-${key}`;
+      lbl.textContent = label;
+      lbl.appendChild(inp);
+      li.appendChild(lbl);
+      ol.appendChild(li);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  CHECK ANSWER
+// ═══════════════════════════════════════════════
+function checkAnswer(selected) {
+  if (answeredMCQ) return;
+  answeredMCQ = true;
+
+  const q = activeQuestions[qIndex];
+  const ol = document.getElementById('options-list');
+  ol.classList.add('disabled');
+
+  const selLabel = document.getElementById(`opt-${selected}`);
+  const corrLabel = document.getElementById(`opt-${q.correct}`);
+  const fb = document.getElementById('feedback-box');
+
+  if (selected === q.correct) {
+    score++;
+    selLabel.classList.add('correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback-box ok';
+  } else {
+    selLabel.classList.add('wrong');
+    corrLabel.classList.add('correct');
+    const corrText = currentMode === 'tf'
+      ? q.correct.toUpperCase()
+      : `${q.correct.toUpperCase()}) ${q.options[q.correct]}`;
+    fb.textContent = `✗ Wrong. Correct: ${corrText}`;
+    fb.className = 'feedback-box no';
+  }
+
+  document.getElementById('live-score').textContent = score;
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function checkAnswerFIB() {
+  if (answered) return;
+
+  const inp = document.getElementById('answer-input');
+  const userAns = inp.value.trim().toLowerCase();
+  const q = activeQuestions[qIndex];
+  const correct = Array.isArray(q.ans) 
+    ? q.ans.map(a => a.toLowerCase())
+    : [q.ans.toLowerCase()];
+
+  const isCorrect = correct.some(c => {
+    return userAns === c || userAns.replace(/\s+/g, '') === c.replace(/\s+/g, '');
+  });
+
+  fibAttempts++;
+  const fb = document.getElementById('feedback-box');
+  const attemptsInfo = document.getElementById('attempts-info');
+
+  if (isCorrect) {
+    answered = true;
+    score++;
+    inp.className = 'answer-input correct';
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback-box ok';
+    document.getElementById('check-btn').disabled = true;
+    document.getElementById('next-btn').style.display = 'block';
+  } else if (selectedFIBMode === 'quick' || fibAttempts >= maxAttempts) {
+    // Quick mode or all attempts used
+    answered = true;
+    inp.className = 'answer-input wrong';
+    const corrAns = Array.isArray(q.ans) ? q.ans.join(' or ') : q.ans;
+    fb.textContent = `✗ Wrong. Correct answer: ${corrAns}`;
+    fb.className = 'feedback-box no';
+    document.getElementById('check-btn').disabled = true;
+    document.getElementById('next-btn').style.display = 'block';
+  } else {
+    // Attempt mode - still has tries
+    inp.className = 'answer-input wrong';
+    fb.textContent = `✗ Wrong. Try again!`;
+    fb.className = 'feedback-box no';
+    attemptsInfo.textContent = `Attempts left: ${maxAttempts - fibAttempts}`;
+    inp.value = '';
+    inp.focus();
+  }
+
+  document.getElementById('live-score').textContent = score;
+  fb.style.display = 'block';
+}
+
+function showHint() {
+  const hintBox = document.getElementById('hint-box');
+  if (hintBox.style.display === 'none' || !hintBox.style.display) {
+    hintBox.innerHTML = `<strong>💡 Hint:</strong> ${currentHint}`;
+    hintBox.style.display = 'block';
+    document.getElementById('hint-btn').textContent = '✕ Hide Hint';
+  } else {
+    hintBox.style.display = 'none';
+    document.getElementById('hint-btn').textContent = '💡 Hint';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  NEXT
+// ═══════════════════════════════════════════════
+function nextQuestion() {
+  answered = false;
+  answeredMCQ = false;
+  fibAttempts = 0;
+  qIndex++;
+  if (qIndex < activeQuestions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════
+function showResults() {
+  const total = activeQuestions.length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = total - score;
+  document.getElementById('res-total').textContent = total;
+
+  let title = '🎉 Excellent!';
+  if (pct < 50) title = '📚 Keep Studying';
+  else if (pct < 75) title = '👍 Good Effort!';
+  else if (pct < 90) title = '🌟 Great Job!';
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = `You got ${score} out of ${total} questions correct.`;
+
+  document.getElementById('progress-fill').style.width = '100%';
+  show('results-screen');
+}
+
+function retryQuiz() {
+  if (currentMode === 'tf') {
+    activeQuestions = [...tfData];
+    shuffle(activeQuestions);
+    launchQuiz();
+  } else if (currentMode === 'fib') {
+    show('fib-config-screen');
+  } else {
+    show('config-screen');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+</script>
+</body>
+</html>
